@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243b"><meta name="description" content="新山 Grab 司机实时交通监测">
+<link rel="manifest" href="/manifest.webmanifest"><title>JB Traffic</title>
+<style>
+:root{--navy:#10243b;--bg:#f3f6fa;--ink:#152238;--muted:#68778b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:19px 16px;border-radius:0 0 22px 22px}.brand{font-weight:850;font-size:22px}.sub{color:#b9cadd;font-size:12px}
+.wrap{max-width:760px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #10243b0a}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;font-size:15px;color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:#1764a5;color:white}.secondary{background:#e8eef5;color:#17314b}.copy{background:#10243b;color:white;width:100%;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{border-radius:12px;padding:12px 8px;color:white;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:11px}
+.green{background:#16a34a}.yellow{background:#b88900}.orange{background:#ea580c}.red{background:#b91c1c}.gray{background:#64748b}
+h2{font-size:16px;margin:0 0 12px}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{font-size:11px;color:var(--muted)}.status{font-size:11px;font-weight:750;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.s-green{background:#dcfce7;color:#166534}.s-yellow{background:#fef9c3;color:#854d0e}.s-orange{background:#ffedd5;color:#9a3412}.s-red{background:#fee2e2;color:#991b1b}.s-gray{background:#e2e8f0;color:#475569}
+.route{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #edf1f5;gap:10px}.route:last-child{border-bottom:0}.route-name{font-weight:700;font-size:14px}.route-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.road{display:grid;grid-template-columns:1fr 1fr;gap:8px}.roadbox{border:1px solid var(--line);border-radius:12px;padding:11px}.roadbox b{font-size:13px}.roadbox .small{margin-top:5px}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:11px;border-radius:12px;font-size:12px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px 6px}
+@media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.row{flex-direction:column;align-items:stretch}.road{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">JB TRAFFIC</div><div class="sub">JOHOR BAHRU · LIVE TRAFFIC MONITOR</div></header>
+<main class="wrap">
+<section class="card">
+ <div class="row"><div><label for="origin">出发地点</label><select id="origin">
+ <option>Mount Austin, Johor Bahru, Malaysia</option><option>JB Sentral / CIQ, Johor Bahru, Malaysia</option><option>AEON Tebrau City, Johor Bahru, Malaysia</option><option>Masai, Johor, Malaysia</option><option>Johor Jaya, Johor Bahru, Malaysia</option><option>Skudai, Johor Bahru, Malaysia</option><option>Bukit Indah, Johor Bahru, Malaysia</option><option>Senai International Airport, Johor, Malaysia</option><option value="custom">自定义地点</option></select></div>
+ <div><label for="custom">自定义出发点</label><input id="custom" placeholder="输入完整地点或地址"></div></div>
+ <div class="row" style="margin-top:10px"><button class="primary" id="refresh">查询实时交通</button><button class="secondary" id="install" hidden>安装到主屏幕</button></div>
+ <div class="small" id="updated" style="margin-top:9px">尚未查询 · 需要先完成 Google API 设置</div>
+</section>
+<section class="card"><div class="head"><h2>交通总览</h2><span class="status s-gray" id="overall">等待查询</span></div>
+ <div class="stats"><div class="stat green"><b id="g">—</b><span>畅通</span></div><div class="stat yellow"><b id="y">—</b><span>缓慢</span></div><div class="stat orange"><b id="o">—</b><span>拥堵</span></div><div class="stat red"><b id="r">—</b><span>严重拥堵</span></div></div></section>
+<section class="card"><div class="head"><h2>EDL 高架专项监测</h2><span class="status s-gray">独立监测</span></div>
+ <div class="road"><div class="roadbox"><b>CIQ → Pandan（北上参考）</b><div class="small" id="edln">待接入独立路线</div></div><div class="roadbox"><b>Pandan → CIQ（南下参考）</b><div class="small" id="edls">待接入独立路线</div></div><div class="roadbox"><b>Stulang / Bakar Batu</b><div class="small">CCTV 来源待核验接入</div></div><div class="roadbox"><b>Pandan Interchange</b><div class="small">CCTV 来源待核验接入</div></div></div></section>
+<section class="card"><div class="head"><h2>目的地行车时间</h2><span class="small">24 个地点</span></div><div id="routes"><div class="small">查询后显示路线时间、距离及拥堵颜色。</div></div></section>
+<section class="card"><h2>Grab 司机方向参考</h2><div id="advice" class="small">查询完成后，根据各方向平均延误作交通参考；交通顺畅不代表一定有订单。</div></section>
+<section class="card"><h2>一键复制交通报告</h2><div class="small">复制完整目的地车程、距离、颜色及 EDL 状态，可贴到 WhatsApp 司机群。</div><button class="copy" id="copy">复制交通报告</button><div class="small" id="copyState" style="margin-top:8px"></div></section>
+<div class="note"><b>颜色规则（本 App 估算）：</b>实时车程 ÷ 正常车程 ≤1.15 绿色；≤1.35 黄色；≤1.70 橙色；高于1.70红色。若 API 没有返回正常车程，将显示灰色，避免误判。EDL CCTV 尚未接通，不会虚报画面。</div>
+<footer>交通资料只供参考。请在停车后操作手机。</footer></main>
+<script>
+const destinations=[
+["市中心 / 南边","City Square, Johor Bahru, Malaysia"],["市中心 / 南边","Plaza Pelangi, Johor Bahru, Malaysia"],["市中心 / 南边","Hospital Sultanah Aminah, Johor Bahru, Malaysia"],["市中心 / 南边","KSL City Mall, Johor Bahru, Malaysia"],["市中心 / 南边","Larkin Sentral, Johor Bahru, Malaysia"],["市中心 / 南边","Mid Valley Southkey, Johor Bahru, Malaysia"],["市中心 / 南边","Danga Bay, Johor Bahru, Malaysia"],["市中心 / 南边","Komtar JBCC, Johor Bahru, Malaysia"],
+["东边","Permas Jaya, Johor Bahru, Malaysia"],["东边","Masai, Johor, Malaysia"],["东边","Mount Austin, Johor Bahru, Malaysia"],["东边","AEON Mall Tebrau City, Johor Bahru, Malaysia"],["东边","Taman Molek, Johor Bahru, Malaysia"],["东边","Johor Jaya, Johor Bahru, Malaysia"],["东边","Setia Indah, Johor Bahru, Malaysia"],
+["西边","AEON Mall Bukit Indah, Johor Bahru, Malaysia"],["西边","Puteri Harbour, Iskandar Puteri, Malaysia"],["西边","Paradigm Mall Johor Bahru, Malaysia"],["西边","LEGOLAND Malaysia, Iskandar Puteri, Malaysia"],["西边","Sutera Mall, Johor Bahru, Malaysia"],
+["北边","Setia Tropika, Johor Bahru, Malaysia"],["北边","Johor Premium Outlets, Kulai, Johor, Malaysia"],["北边","Senai International Airport, Johor, Malaysia"],["北边","AEON Mall Kulai, Johor, Malaysia"]];
+let latest=[],lastReport='',busy=false;
+const $=id=>document.getElementById(id);
+function statusFor(sec,staticSec){if(!sec||!staticSec)return ["暂无数据","gray"];let ratio=sec/staticSec;if(ratio<=1.15)return["畅通","green"];if(ratio<=1.35)return["缓慢","yellow"];if(ratio<=1.70)return["拥堵","orange"];return["严重拥堵","red"];}
+function fmt(s){return Math.max(1,Math.round(s/60))+"分钟"}
+function originValue(){return $("origin").value==="custom"?$("custom").value.trim():$("origin").value}
+function render(rows,origin){
+ latest=rows;let counts={green:0,yellow:0,orange:0,red:0};let html="",last="";
+ rows.forEach(x=>{if(x.group!==last){html+=`<div class="small" style="font-weight:800;margin:12px 0 3px">${x.group}</div>`;last=x.group;}
+ const [label,color]=statusFor(x.duration,x.staticDuration);if(counts[color]!==undefined)counts[color]++;
+ html+=`<div class="route"><div><div class="route-name">${x.name}</div><div class="route-meta">${x.duration?fmt(x.duration):"车程暂无"} · ${x.distance?((x.distance/1000).toFixed(1)+"公里"):"距离暂无"}${x.staticDuration?" · 正常 "+fmt(x.staticDuration):""}</div></div><span class="status s-${color}">${label}</span></div>`;});
+ $("routes").innerHTML=html;Object.entries({g:"green",y:"yellow",o:"orange",r:"red"}).forEach(([id,c])=>$(id).textContent=counts[c]);
+ const known=rows.filter(x=>x.duration&&x.staticDuration);$("overall").textContent=known.length?`${known.length}/24 条路线有交通数据`:"数据不足";
+ const groups={};known.forEach(x=>{groups[x.group]??=[];groups[x.group].push(x.duration/x.staticDuration)});let best=Object.entries(groups).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>a[1]-b[1]);
+ $("advice").textContent=best.length?`目前各方向平均延误比例较低：${best.slice(0,2).map(x=>x[0]).join("、")}。这是道路车程参考，不代表订单热度或收入。`:"目前缺少足够数据，暂不推荐方向。";
+ $("updated").textContent=`出发：${origin} · 更新：${new Date().toLocaleString("zh-MY",{timeZone:"Asia/Kuala_Lumpur"})}`;
+ lastReport=makeReport(origin,rows);
+}
+function makeReport(origin,rows){let out=[`JB TRAFFIC｜新山实时交通报告`,`出发地点：${origin}`,`查询时间：${new Date().toLocaleString("zh-MY",{timeZone:"Asia/Kuala_Lumpur"})}`,``];let group="";rows.forEach(x=>{if(group!==x.group){group=x.group;out.push(`【${group}】`)}let [s]=statusFor(x.duration,x.staticDuration);out.push(`${x.name}：${x.duration?fmt(x.duration):"暂无"}｜${x.distance?(x.distance/1000).toFixed(1)+"公里":"距离暂无"}｜${s}`)});out.push("", "【EDL】北上/南下及 CCTV 独立数据尚未接入，请勿视为实时状态。");return out.join("\n")}
+async function refresh(){if(busy)return;let origin=originValue();if(!origin){alert("请填写出发地点");return}busy=true;$("refresh").disabled=true;$("refresh").textContent="查询中…";$("updated").textContent="正在请求 Google 实时路线…";
+ try{let res=await fetch(`/.netlify/functions/traffic?origin=${encodeURIComponent(origin)}`);let data=await res.json();if(!res.ok)throw new Error(data.error||"交通查询失败");render(data.routes,origin);}
+ catch(e){$("updated").textContent="查询失败："+e.message;$("overall").textContent="未取得数据";alert("暂时无法取得交通数据："+e.message+"\n请确认已部署 Netlify 后端，并设置 GOOGLE_MAPS_API_KEY。");}
+ finally{busy=false;$("refresh").disabled=false;$("refresh").textContent="查询实时交通"}}
+$("refresh").addEventListener("click",refresh);
+$("copy").addEventListener("click",async()=>{if(!lastReport){$("copyState").textContent="请先成功查询实时交通，再复制报告。";return}try{await navigator.clipboard.writeText(lastReport);$("copyState").textContent="已复制，可以粘贴到 WhatsApp 司机群。"}catch(e){let t=document.createElement("textarea");t.value=lastReport;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();$("copyState").textContent="已尝试复制报告。"}});
+let installPrompt;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").hidden=false});$("install").onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}else alert("请从 Chrome 菜单选择「添加到主屏幕」。")};
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script></body></html>
